@@ -31,7 +31,8 @@ export default function DeletionDialog({kind,item,url,onClose,onDeleted}) {
   };
   return <div className="delta-delete-overlay" data-release="DELTA-DELETE-20261115-01" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
     <form role="dialog" aria-modal="true" aria-labelledby="delta-delete-title" className="delta-delete-dialog" onSubmit={deleteNow}>
-      <div className="delta-delete-head"><h2 id="delta-delete-title">Excluir {kind==='code'?'código':'servidor'}</h2><button type="button" onClick={onClose} aria-label="Fechar">×</button></div>
+      <div className="delta-delete-head"><h2 id="delta-delete-title">{kind==='provider'?`Excluir ${expected}?`:'Excluir código'}</h2><button type="button" onClick={onClose} aria-label="Fechar">×</button></div>
+      {kind==='provider'&&<p>Esta ação não pode ser desfeita.</p>}
       <p><strong>{expected}</strong> será retirado das listas e deixará de receber novas ativações. O histórico será preservado para auditoria.</p>
       {loading?<p>Verificando dependências…</p>:preview&&<div className="delta-delete-impact">
         {kind==='code'?<><b>Impacto do código</b><p>{preview.liveActivations} ativação(ões) vigente(s), {preview.financialCharges} lançamento(s) financeiro(s), {preview.availableCredits||0} crédito(s) não utilizados, {preview.pools} vínculo(s) com servidores.</p></>:
