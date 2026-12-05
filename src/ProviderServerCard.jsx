@@ -36,12 +36,12 @@ function Metric({label,ms,at,hint,chip,tone,loading}) {
 export default function ProviderServerCard({server={},sample,autoPriority,monitorEnabled=true,loading=false,onHistory,onEdit,onDelete}) {
   const h=server.health || {};
   const waiting=loading || h.state==="checking";
-  const partial=periods.some(([key])=>server.availability?.[key]?.percent!=null && Number(server.availability[key].percent)<99.9);
   let state="unknown";
-  if (waiting) state="loading";
-  else if (!monitorEnabled || (server.status && server.status!=="active")) state="paused";
+  if (loading) state="loading";
+  else if (!monitorEnabled || (server.status && server.status!=="active") || h.state==="disabled") state="paused";
+  else if (waiting) state="loading";
   else if (h.state==="down") state="down";
-  else if (["slow","suspect"].includes(h.state) || (h.state==="healthy" && partial)) state="degraded";
+  else if (["slow","suspect"].includes(h.state)) state="degraded";
   else if (h.state==="healthy") state="healthy";
   const previous=useRef(state);
   const [observed,setObserved]=useState(null);
