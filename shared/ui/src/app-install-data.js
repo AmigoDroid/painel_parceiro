@@ -43,3 +43,20 @@ export function clientInstructions(item) {
   lines.push("Depois de instalar, abra o aplicativo e configure com os dados fornecidos por sua revenda.");
   return lines.join("\n");
 }
+
+/** Samsung e LG: o DeltaTV roda dentro do aplicativo Media Station X (passo a passo do material de divulgação). */
+export const MSX_HOST = "x.deltatv.com.br";
+export const MSX_STEPS = [
+  "Instale o Media Station X na loja da TV.",
+  "Abra Settings > Start Parameter > Setup.",
+  `Digite: ${MSX_HOST}`,
+  "Ative o cadeado HTTPS e confirme.",
+  "Abra TV DELTA TV e entre com o login e senha do serviço ou com o MAC cadastrado.",
+];
+
+export function msxInstructions(brand = "TV") {
+  return [
+    `DeltaTV na ${brand} — instruções de instalação (via Media Station X)`,
+    ...MSX_STEPS.map((step, i) => `${i + 1}. ${step}`),
+  ].join("\n");
+}

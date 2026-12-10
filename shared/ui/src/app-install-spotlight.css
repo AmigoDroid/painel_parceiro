@@ -18,3 +18,5 @@
 .dt-app-spotlight-action:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-width:720px){.dt-app-spotlight{grid-template-columns:100px minmax(0,1fr);gap:15px;padding:16px;border-radius:16px}.dt-app-spotlight h2{font-size:20px}.dt-app-spotlight-art{align-self:start}.dt-app-spotlight-store{font-size:9px}.dt-app-spotlight p{font-size:12px}.dt-app-spotlight-platforms>span{padding:4px 7px;font-size:10px}}
 @media(max-width:480px){.dt-app-spotlight{grid-template-columns:minmax(0,1fr);gap:13px}.dt-app-spotlight-art{max-width:172px}.dt-app-spotlight-store{text-align:left}.dt-app-spotlight-action{width:100%}.dt-app-spotlight h2{font-size:22px}}
+
+.dt-app-spotlight-platforms>span b{color:#d6b0ff;font-weight:800;margin-left:3px}

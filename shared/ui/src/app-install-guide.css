@@ -17,3 +17,9 @@
 .dt-guide-roku-identify img{width:118px;max-width:36vw;aspect-ratio:290/218;object-fit:cover;border-radius:9px;flex:none}
 .dt-guide-roku-identify span{display:grid;gap:6px;min-width:0;flex:1 1 170px}
 .dt-guide-roku-identify small{opacity:.74}
+
+/* Samsung / LG via Media Station X: cinco etapas + endereço em destaque */
+.dt-guide-steps.five{grid-template-columns:repeat(auto-fit,minmax(176px,1fr))}
+.dt-guide-steps code{display:inline-block;margin-top:2px;padding:2px 8px;border-radius:7px;background:#ffd45c22;border:1px solid #ffd45c66;color:#ffd45c;font-weight:800;font-size:13px;user-select:all}
+.dt-guide-host{letter-spacing:.5px!important;font-size:clamp(18px,2.4vw,26px)!important}
+@media(max-width:650px){.dt-guide-steps.five{grid-template-columns:1fr}}

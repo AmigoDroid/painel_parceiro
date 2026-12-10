@@ -12,10 +12,10 @@ export default function AppInstallSpotlight({ onOpen }) {
       <div className="dt-app-spotlight-content">
         <span className="dt-app-spotlight-eyebrow">CENTRAL DE APLICATIVOS</span>
         <h2>Seu DeltaTV, na tela que você escolher.</h2>
-        <p>Instale no Android, TV Box ou TV Roku. Veja como baixar, encontre o código do Downloader e copie o link direto do aplicativo.</p>
+        <p>Instale no Android, TV Box, TV Roku, Samsung ou LG. Veja o passo a passo, encontre o código do Downloader e use o Media Station X nas TVs Samsung e LG.</p>
         <div className="dt-app-spotlight-platforms" aria-label="Disponibilidade por plataforma">
           <span>Android</span><span>TV Box</span><span>TV Roku</span>
-          <span className="dt-app-spotlight-soon">Samsung e LG <b>Em breve</b></span>
+          <span>Samsung <b>MSX</b></span><span>LG <b>MSX</b></span>
         </div>
         <button type="button" className="dt-app-spotlight-action" onClick={onOpen}>
           Ver aplicativos <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>

@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import logo from "./deltatv-brand-logo.png";
 import rokuStoreArtwork from "./deltatv-roku-store.png";
-import { clientInstructions, safeHttpLink, selectAndroidApp, selectRokuStore, isSamsungItem, isLgItem } from "./app-install-data.js";
+import { clientInstructions, msxInstructions, safeHttpLink, selectAndroidApp, selectRokuStore, isSamsungItem, isLgItem, MSX_HOST, MSX_STEPS } from "./app-install-data.js";
 import "./app-install-guide.css";
 
 const DEVICES = [
   { id: "android", title: "Android", subtitle: "Celulares e tablets", icon: "android", status: "Disponível" },
   { id: "tvbox", title: "TV Box", subtitle: "Android TV e TV Box", icon: "tvbox", status: "Disponível" },
   { id: "roku", title: "TV Roku", subtitle: "Loja oficial de canais Roku", icon: "roku", status: "Disponível" },
-  { id: "samsung", title: "Samsung", subtitle: "Smart TV Samsung", icon: "samsung", status: "Em breve" },
-  { id: "lg", title: "LG", subtitle: "Smart TV LG", icon: "lg", status: "Em breve" },
+  { id: "samsung", title: "Samsung", subtitle: "Smart TV Samsung · via Media Station X", icon: "samsung", status: "Via MSX" },
+  { id: "lg", title: "LG", subtitle: "Smart TV LG · via Media Station X", icon: "lg", status: "Via MSX" },
 ];
 const STEPS = {
   android: [
@@ -34,6 +34,12 @@ function DeviceSymbol({ kind }) {
   if (kind === "tvbox") return <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="12" width="32" height="19" rx="5" stroke="currentColor" fill="none" strokeWidth="2"/><path d="m17 17 8 5-8 5z" fill="currentColor"/><circle cx="32" cy="28" r="1.3" fill="currentColor"/></svg>;
   if (kind === "roku") return <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="14" y="3" width="12" height="34" rx="5" stroke="currentColor" fill="none" strokeWidth="2"/><circle cx="20" cy="13" r="4" stroke="currentColor" fill="none" strokeWidth="2"/><path d="M17 22h6M17 27h6M20 11v4M18 13h4" stroke="currentColor" strokeWidth="1.6"/></svg>;
   return <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="6" width="32" height="23" rx="3" stroke="currentColor" fill="none" strokeWidth="2"/><path d="M20 29v6m-9 0h18" stroke="currentColor" strokeWidth="2"/></svg>;
+}
+
+function renderStep(step) {
+  const at = step.indexOf(MSX_HOST);
+  if (at < 0) return step;
+  return <>{step.slice(0, at)}<code>{MSX_HOST}</code>{step.slice(at + MSX_HOST.length)}</>;
 }
 
 async function copyText(text) {
@@ -77,7 +83,7 @@ export default function AppInstallGuide({ loadDownloads }) {
   const android = selectAndroidApp(items);
   const roku = selectRokuStore(items);
   const selected = DEVICES.find(x => x.id === platform);
-  const isSoon = platform === "samsung" || platform === "lg";
+  const isMsx = platform === "samsung" || platform === "lg";
   const isAndroid = platform === "android" || platform === "tvbox";
   const main = isAndroid ? android : platform === "roku" ? roku : null;
   const mainHref = safeHttpLink(main?.downloadUrl);
@@ -93,7 +99,7 @@ export default function AppInstallGuide({ loadDownloads }) {
         <div className="dt-guide-eyebrow">CENTRAL DE APLICATIVOS</div>
         <h2>Delta<span>TV</span> em todos os seus dispositivos</h2>
         <p>Escolha onde deseja assistir e siga o passo a passo para baixar e instalar o aplicativo.</p>
-        <div className="dt-guide-platforms"><span>Android</span><span>TV Box</span><span>Roku</span><span className="upcoming">Samsung · em breve</span><span className="upcoming">LG · em breve</span></div>
+        <div className="dt-guide-platforms"><span>Android</span><span>TV Box</span><span>Roku</span><span>Samsung · MSX</span><span>LG · MSX</span></div>
       </div>
       <div className="dt-guide-logo" aria-label="Logo do aplicativo DeltaTV"><img src={logo} alt="Logo DeltaTV"/><strong>Delta<span>TV</span></strong><small>Seu aplicativo de TV</small></div>
     </div>
@@ -104,17 +110,22 @@ export default function AppInstallGuide({ loadDownloads }) {
       </button>)}
     </div>
     <div className="dt-guide-tutorial">
-      <div className="dt-guide-tutorial-header"><div><span className="dt-guide-eyebrow">GUIA DE INSTALAÇÃO</span><h3>{selected.title}</h3><p>{isSoon ? "Esta plataforma está em preparação." : "Faça a instalação em três etapas."}</p></div><span className={`dt-guide-status ${isSoon ? "soon" : ""}`}>{selected.status}</span></div>
-      {isSoon ? <div className="dt-guide-not-yet"><strong>DeltaTV para {selected.title} — em breve</strong><p>O aplicativo para {selected.title} ainda não foi lançado. Não há download disponível para esta plataforma neste momento.</p></div> : <>
-        <ol className="dt-guide-steps">{STEPS[platform].map((s,i) => <li key={s}><b>{i + 1}</b><span>{s}</span></li>)}</ol>
-        {isAndroid ? <div className="dt-guide-download-info">
+      <div className="dt-guide-tutorial-header"><div><span className="dt-guide-eyebrow">GUIA DE INSTALAÇÃO</span><h3>{selected.title}</h3><p>{isMsx ? "Instale pelo aplicativo Media Station X em cinco etapas." : "Faça a instalação em três etapas."}</p></div><span className="dt-guide-status">{selected.status}</span></div>
+      <>
+        <ol className={`dt-guide-steps ${isMsx ? "five" : ""}`}>{(isMsx ? MSX_STEPS : STEPS[platform]).map((s,i) => <li key={s}><b>{i + 1}</b><span>{renderStep(s)}</span></li>)}</ol>
+        {isMsx ? <div className="dt-guide-download-info dt-guide-msx">
+          <div className="dt-guide-download-label"><strong>DeltaTV na TV {selected.title} — via Media Station X</strong><small>O DeltaTV roda dentro do aplicativo Media Station X. Siga as cinco etapas acima na própria TV.</small></div>
+          <div className="dt-guide-code"><div><small>Endereço para digitar no Start Parameter</small><strong className="dt-guide-host">{MSX_HOST}</strong></div><button type="button" onClick={() => onCopy(MSX_HOST, "Endereço copiado!")}>Copiar endereço</button></div>
+          <p className="dt-guide-muted">Não esqueça de ativar o cadeado HTTPS (security lock) antes de confirmar. O acesso é feito com o login e senha do serviço ou com o MAC cadastrado.</p>
+          <button type="button" className="dt-guide-share" onClick={() => onCopy(msxInstructions(`TV ${selected.title}`), "Passo a passo copiado para enviar ao cliente!")}>Copiar passo a passo para o cliente</button>
+        </div> : isAndroid ? <div className="dt-guide-download-info">
           <div className="dt-guide-download-label"><strong>Instalação Android / TV Box</strong><small>O código e o endereço são carregados do catálogo publicado pela DeltaTV.</small></div>
           {android?.downloaderCode ? <div className="dt-guide-code"><div><small>Código do Downloader</small><strong>{android.downloaderCode}</strong></div><button type="button" onClick={() => onCopy(android.downloaderCode, "Código copiado!")}>Copiar código</button></div> : <p className="dt-guide-muted">Nenhum código do Downloader cadastrado para este aplicativo.</p>}
           {mainHref ? <div className="dt-guide-actions"><a className="dt-guide-primary" href={mainHref} target="_blank" rel="noopener noreferrer">Baixar APK / Abrir link</a><button type="button" onClick={() => onCopy(mainHref, "Link copiado!")}>{android?.hosted ? "Copiar link da VPS" : "Copiar link de download"}</button></div> : <p className="dt-guide-muted">O link direto ainda não foi cadastrado. Peça ao responsável pelo painel para publicá-lo em Aplicativos.</p>}
           {mainHref && <p className="dt-guide-link">{mainHref}</p>}
           {android && <button type="button" className="dt-guide-share" onClick={() => onCopy(clientInstructions(android), "Instruções copiadas para enviar ao cliente!")}>Copiar instruções para o cliente</button>}
         </div> : <div className="dt-guide-download-info"><div className="dt-guide-roku-identify"><img src={rokuStoreArtwork} alt="Ícone oficial do DeltaTV na Loja Roku" /><span><strong>Reconheça o DeltaTV na Loja Roku</strong><small>Este é o ícone do aplicativo publicado na loja.</small></span></div><strong>DeltaTV na loja oficial Roku</strong><p>Para instalar, pesquise o aplicativo diretamente na Loja de Canais da sua TV Roku. Não instale APK na Roku.</p>{mainHref && <div className="dt-guide-actions"><a className="dt-guide-primary" href={mainHref} target="_blank" rel="noopener noreferrer">Abrir link da Roku cadastrado</a><button type="button" onClick={() => onCopy(mainHref)}>Copiar link</button></div>}{!mainHref && <a className="dt-guide-primary dt-guide-store" href="https://channelstore.roku.com/pt-br/browse?locale=pt-br" target="_blank" rel="noopener noreferrer">Abrir Loja de Canais Roku</a>}</div>}
-      </>}
+      </>
     </div>
     {feedback && <p className="dt-guide-feedback" role="status">{feedback}</p>}
     <div className="dt-guide-catalog"><div className="dt-guide-section-title"><div><h3>Downloads e links cadastrados</h3><p>Consulte outros aplicativos e endereços publicados pela administração.</p></div></div>
