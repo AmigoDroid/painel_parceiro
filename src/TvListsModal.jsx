@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Modal from "@deltatv/ui/Dialog";
 import { api } from "./api.js";
 
@@ -14,18 +14,26 @@ const tone = (l) => (l.configured && l.allowed ? "healthy" : l.status === "expir
  * Listas de uma TV a partir de um item de "Minhas TVs": ver, EXCLUIR e ADICIONAR listas da própria parceria.
  * O servidor só devolve/altera as listas deste parceiro (partnerId vem do token) e só aceita código dele.
  */
-export default function TvListsModal({ device, onClose, onChanged }) {
+export default function TvListsModal({ device, onClose, onChanged, focus = "add" }) {
   const [state, setState] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [f, setF] = useState({ code: "", username: "", password: "" });
   const path = `${BASE}/devices/${device.id}`;
+  const addRef = useRef(null);
 
   const load = useCallback(async () => {
     try { setState(await api(`${path}/lists`)); setError(""); } catch (e) { setError(e.message); }
   }, [path]);
   useEffect(() => { void load(); }, [load]);
+  // "Adicionar lista" abre já no formulário (rola até ele e foca o primeiro campo).
+  useEffect(() => {
+    if (state && focus === "add" && addRef.current) {
+      addRef.current.scrollIntoView({ block: "start" });
+      addRef.current.querySelector("input")?.focus();
+    }
+  }, [state, focus]);
 
   const remove = async (list) => {
     if (!window.confirm(`Excluir a lista “${list.listName || "sem nome"}” da TV ${state.mac}? As listas de outros parceiros continuam. A lista também deixa de aparecer no aplicativo da TV.`)) return;
@@ -66,7 +74,7 @@ export default function TvListsModal({ device, onClose, onChanged }) {
               <button className="outline device-action" disabled={busy} onClick={() => remove(l)}>Excluir lista</button>
             </article>
           ))}
-          <form onSubmit={add}>
+          <form onSubmit={add} ref={addRef}>
             <h4 style={{ marginTop: 18 }}>Adicionar nova lista nesta TV</h4>
             <p className="hint">Use o código da sua parceria e o usuário/senha do cliente no provedor.</p>
             <label className="label">Código</label>
